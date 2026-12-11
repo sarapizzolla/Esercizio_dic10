@@ -35,23 +35,19 @@ public class Cellulare {
 	}
 	
 	public void chiama(String numero, int minuti) {
-		if (creditoDisponibile == 0 || tariffa == 0) {
-			System.out.println("Impossibile chiamare: credito esaurito o tariffa non impostata.");
-		} else {
-			double costo = minuti * tariffa / 100.0;
-			if (costo > creditoDisponibile) {
-				int minutiEffettuati = (int) (creditoDisponibile / (tariffa / 100.0));
-				creditoDisponibile = 0;
-				System.out.println("SMS: la chiamata al numero " + numero + " è stata interrotta dopo " + minutiEffettuati + " minuti per credito insufficiente. credito disponibile: 0 euro.");
-			} else { 
-				creditoDisponibile = creditoDisponibile - costo;
-				creditoDisponibile = Math.floor(creditoDisponibile * 100 + 0.5) / 100;
-				System.out.println("Chiamata al numero " + numero + " terminata. Durata: " + minuti + " minuti, costo : " + costo + " euro");
-			}
-			chiamateEffettuate++; //in entrambi i casi la chiamata viene contata
+		double costo = minuti*tariffa / 100.0;
+		if (costo > creditoDisponibile) { //se il credito non basta
+			int minutiEffettuati = (int) (creditoDisponibile / (tariffa / 100.0));
+			creditoDisponibile = 0;
+			System.out.println("SMS: la chiamata al numero " + numero + " è stata interrotta dopo " + minutiEffettuati + " minuti per credito insufficiente. Credito disponibile: 0 euro");
+		} else { //se il credito basta 
+			creditoDisponibile = creditoDisponibile - costo;
+			creditoDisponibile = Math.floor(creditoDisponibile * 100 + 0.5) / 100;
+			System.out.println("Chiamata al numero " + numero + " terminata. Durata: " + minuti + " minuti, costo: " + costo + " euro");
 		}
+		chiamateEffettuate++; // in entrambi i casi la chiamata viene contata
 	}
-	
+		
 	public void visualizzaCredito() {
 		System.out.println("Credito disponibile: " + creditoDisponibile + " euro.");
 	}
@@ -73,7 +69,7 @@ public class Cellulare {
 		Scanner input = new Scanner(System.in);
 		int scelta = 0; //opzione scelta dall'utente
 		double importo; //importo della ricarica
-		int nuovaTariffa; 
+		int nuovaTariffa; //tariffa in centesimi al minuto
 		String numero; //numero da chiamare
 		int minuti; //durata della chiamata
 		
@@ -97,12 +93,16 @@ public class Cellulare {
 					impostaTariffa(nuovaTariffa);
 				break;
 			case 3:
-				System.out.println("Digita il numero da chiamare: ");
-				numero = input.next();
-				System.out.println("Quanti minuti vuoi parlare?");
-				minuti = input.nextInt();
-				chiama(numero, minuti);
-				break;
+				if (creditoDisponibile == 0 || tariffa == 0) {//controllo credito e tariffa
+					System.out.println("Impossibile chiamare: credito esaurito o tariffa non impostata.");
+					} else { //richiedo numeri e minuti solo se si può chiamare
+						System.out.println("Digita il numero da chiamare: ");
+						numero = input.next();
+						System.out.println("Quanti minuti vuoi parlare?");
+						minuti = input.nextInt();
+						chiama(numero, minuti);
+					}
+						break;
 			case 4:
 				visualizzaCredito();
 				break;
@@ -120,5 +120,3 @@ public class Cellulare {
 		input.close();
 	}
 }
-	
-
