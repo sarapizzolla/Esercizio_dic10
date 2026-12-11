@@ -26,7 +26,7 @@ public class Cellulare {
 		creditoDisponibile = Math.floor(creditoDisponibile * 100 + 0.5) /100; //arrotondo in centesimi
 		System.out.println("SMS: ricarica di " + importo + " euro effettuata. Credito disponibile: " + creditoDisponibile + " euro");
 	} else {
-		System.out.println("Importo non vadilo: puoi ricaricare solo 5, 10 o 25 euro.");
+		System.out.println("Importo non valido: puoi ricaricare solo 5, 10 o 25 euro.");
 	}
 }
 	public void impostaTariffa(int nuovaTariffa) {
@@ -40,16 +40,15 @@ public class Cellulare {
 		} else {
 			double costo = minuti * tariffa / 100.0;
 			if (costo > creditoDisponibile) {
-				int minutiEffettuati = (int) (creditoDisponibile / tariffa / 100.0);
+				int minutiEffettuati = (int) (creditoDisponibile / (tariffa / 100.0));
 				creditoDisponibile = 0;
-				chiamateEffettuate++;
 				System.out.println("SMS: la chiamata al numero " + numero + " è stata interrotta dopo " + minutiEffettuati + " minuti per credito insufficiente. credito disponibile: 0 euro.");
 			} else { 
 				creditoDisponibile = creditoDisponibile - costo;
 				creditoDisponibile = Math.floor(creditoDisponibile * 100 + 0.5) / 100;
-				chiamateEffettuate++;
-				System.out.println("Chiamata al numero " + numero + " terminata. Durata: " + minuti + " minuti, costo :" + costo + " euro");
+				System.out.println("Chiamata al numero " + numero + " terminata. Durata: " + minuti + " minuti, costo : " + costo + " euro");
 			}
+			chiamateEffettuate++; //in entrambi i casi la chiamata viene contata
 		}
 	}
 	
@@ -58,7 +57,7 @@ public class Cellulare {
 	}
 	
 	public void visualizzaChiamate() {
-		System.out.println("Chiamate effettuate:" + chiamateEffettuate);
+		System.out.println("Chiamate effettuate: " + chiamateEffettuate);
 	}
 	
 	public void azzeraChiamate() {
@@ -69,5 +68,57 @@ public class Cellulare {
 	public void spegni() {
 		System.out.println("Il cellulare si sta spegnendo.");
 	}
+	
+	public void accendi() {
+		Scanner input = new Scanner(System.in);
+		int scelta = 0; //opzione scelta dall'utente
+		double importo; //importo della ricarica
+		int nuovaTariffa; 
+		String numero; //numero da chiamare
+		int minuti; //durata della chiamata
+		
+		System.out.println("Cellulare acceso.");
+		
+		while (scelta !=7) {
+			menu();
+			scelta = input.nextInt();
+			
+			switch (scelta) {
+			case 1:
+				System.out.println("Quanto vuoi ricaricare? (5, 10, o 25 euro?)");
+				importo = input.nextDouble();
+				ricarica(importo);
+				break;
+			case 2:
+				do { //richiede la tariffa finchè è negativa
+					System.out.println("Inserisci la tariffa in centesimi al minuto: ");
+					nuovaTariffa = input.nextInt();
+				} while (nuovaTariffa < 0);
+					impostaTariffa(nuovaTariffa);
+				break;
+			case 3:
+				System.out.println("Digita il numero da chiamare: ");
+				numero = input.next();
+				System.out.println("Quanti minuti vuoi parlare?");
+				minuti = input.nextInt();
+				chiama(numero, minuti);
+				break;
+			case 4:
+				visualizzaCredito();
+				break;
+			case 5:
+				visualizzaChiamate();
+				break;
+			case 6:
+				azzeraChiamate();
+				break;
+			case 7:
+				spegni();
+				break;
+			}
+		}
+		input.close();
+	}
 }
 	
+
